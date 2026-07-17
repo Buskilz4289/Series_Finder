@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>מוצא הסדרות | Series Finder</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="מוצא הסדרות" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --bg-2: #121829;
+      --surface: #1a2138;
+      --surface-2: #232c48;
+      --border: #2c3654;
+      --text: #eaeefb;
+      --muted: #9aa6c7;
+      --accent: #5b8cff;
+      --accent-2: #7b5bff;
+      --gold: #ffcc4d;
+      --like: #ff5b7f;
+      --radius: 16px;
+      --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Assistant", "Rubik", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, #1c2540 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); }
+
+    /* ===== Header ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 15, 26, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+    }
+    .logo .mark {
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(91, 140, 255, 0.5);
+    }
+    .logo small { color: var(--muted); font-weight: 500; font-size: 12px; display: block; }
+    .header-actions { margin-inline-start: auto; display: flex; gap: 10px; align-items: center; }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      transition: transform .12s ease, background .2s ease, opacity .2s;
+    }
+    button:active { transform: scale(0.97); }
+
+    .btn {
+      padding: 10px 16px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn:hover { background: #2b3760; }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+    }
+    .btn.primary:hover { opacity: .92; }
+    .btn.ghost { background: transparent; }
+
+    /* ===== Tabs ===== */
+    .tabs { display: flex; gap: 6px; background: var(--surface); padding: 5px; border-radius: 14px; border: 1px solid var(--border); }
+    .tab {
+      padding: 8px 16px; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 600; font-size: 14px;
+    }
+    .tab.active { background: var(--surface-2); color: var(--text); }
+    .tab .count { font-size: 12px; opacity: .7; }
+
+    /* ===== Layout ===== */
+    main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 80px; }
+
+    /* ===== Filters ===== */
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; padding-inline-start: 4px; }
+    .field input, .field select {
+      font-family: inherit; font-size: 14px;
+      background: var(--bg-2); color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px;
+      outline: none; width: 100%;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .search-field { position: relative; }
+    .search-field input { padding-inline-start: 38px; }
+    .search-field .ico { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
+
+    /* ===== Section titles ===== */
+    .section-title { display: flex; align-items: center; gap: 10px; margin: 30px 0 16px; }
+    .section-title h2 { margin: 0; font-size: 20px; }
+    .section-title .sub { color: var(--muted); font-size: 13px; }
+    .section-title .line { flex: 1; height: 1px; background: var(--border); }
+
+    /* ===== Grid & Cards ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: transform .16s ease, border-color .16s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .poster-wrap { position: relative; aspect-ratio: 2/3; background: var(--bg-2); }
+    .poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-wrap .noimg { width: 100%; height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 10px; }
+    .rating-badge {
+      position: absolute; top: 8px; inset-inline-start: 8px;
+      background: rgba(0,0,0,.72); color: var(--gold);
+      font-weight: 700; font-size: 12px; padding: 4px 8px; border-radius: 20px;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .like-btn {
+      position: absolute; top: 8px; inset-inline-end: 8px;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(0,0,0,.6); color: #fff; font-size: 16px;
+      display: grid; place-items: center;
+    }
+    .like-btn.active { color: var(--like); background: rgba(0,0,0,.75); }
+    .card-body { padding: 10px 12px 13px; }
+    .card-title { font-weight: 700; font-size: 14px; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-size: 12px; color: var(--muted); }
+
+    /* ===== States ===== */
+    .state {
+      text-align: center; padding: 70px 20px; color: var(--muted);
+    }
+    .state .big { font-size: 46px; margin-bottom: 10px; }
+    .state h3 { color: var(--text); margin: 0 0 6px; }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 4px solid var(--border); border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Modal ===== */
+    .overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(4, 7, 14, 0.72);
+      backdrop-filter: blur(6px);
+      display: none; align-items: flex-start; justify-content: center;
+      padding: 30px 16px; overflow-y: auto;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 860px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      box-shadow: var(--shadow); position: relative;
+      animation: pop .2s ease;
+    }
+    @keyframes pop { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .modal-close {
+      position: absolute; top: 14px; inset-inline-end: 14px; z-index: 5;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(0,0,0,.55); color: #fff; font-size: 20px;
+    }
+    .modal-hero { position: relative; }
+    .modal-hero .backdrop { width: 100%; aspect-ratio: 16/7; object-fit: cover; display: block; }
+    .modal-hero .backdrop-fallback { width:100%; aspect-ratio:16/7; background: linear-gradient(135deg,var(--surface),var(--surface-2)); }
+    .modal-hero::after { content:""; position:absolute; inset:0; background: linear-gradient(to top, var(--bg-2) 4%, transparent 60%); }
+    .modal-body { padding: 0 26px 28px; margin-top: -70px; position: relative; z-index: 2; }
+    .modal-head { display: flex; gap: 20px; align-items: flex-end; }
+    .modal-poster { width: 130px; flex-shrink: 0; border-radius: 12px; box-shadow: var(--shadow); aspect-ratio:2/3; object-fit:cover; background:var(--surface); }
+    .modal-title-block h2 { margin: 0 0 6px; font-size: 26px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip { background: var(--surface-2); border: 1px solid var(--border); padding: 4px 11px; border-radius: 20px; font-size: 12px; color: var(--muted); }
+    .facts { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0; font-size: 14px; }
+    .fact b { color: var(--text); } .fact span { color: var(--muted); }
+    .overview { color: #d7def5; font-size: 15px; margin: 14px 0 8px; }
+    .modal h3 { font-size: 17px; margin: 24px 0 12px; }
+    .trailer-wrap { position: relative; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: #000; }
+    .trailer-wrap iframe { width: 100%; height: 100%; border: 0; }
+    .cast-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+    .cast { width: 90px; flex-shrink: 0; text-align: center; }
+    .cast img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; background: var(--surface); }
+    .cast .noimg-c { width:80px; height:80px; border-radius:50%; background:var(--surface-2); display:grid; place-items:center; margin:0 auto; font-size:22px; }
+    .cast .n { font-size: 12px; font-weight: 600; margin-top: 6px; }
+    .cast .c { font-size: 11px; color: var(--muted); }
+    .providers { display: flex; gap: 10px; flex-wrap: wrap; }
+    .providers img { width: 46px; height: 46px; border-radius: 11px; }
+    .mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap: 12px; }
+    .mini-card { cursor:pointer; border-radius:10px; overflow:hidden; background:var(--surface); border:1px solid var(--border); }
+    .mini-card img { width:100%; aspect-ratio:2/3; object-fit:cover; display:block; }
+    .mini-card .mt { padding:7px 8px; font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    /* ===== Seasons & episodes ===== */
+    .h3-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:24px 0 12px; }
+    .h3-row h3 { margin:0; }
+    .watch-progress { font-size:13px; color:var(--muted); }
+    .progress-bar { flex:1; min-width:120px; height:7px; border-radius:6px; background:var(--surface-2); overflow:hidden; }
+    .progress-bar > span { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); width:0; transition:width .25s ease; }
+    .seasons-bar { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:14px; }
+    .season-btn {
+      flex-shrink:0; padding:9px 14px; border-radius:11px; font-size:13px; font-weight:600;
+      background:var(--surface); color:var(--muted); border:1px solid var(--border); display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:90px;
+    }
+    .season-btn small { font-size:11px; opacity:.8; font-weight:500; }
+    .season-btn.active { background:var(--surface-2); color:var(--text); border-color:var(--accent); }
+    .season-btn.done { border-color: #3fae6b; }
+    .season-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+    .season-actions .sp { font-size:13px; color:var(--muted); }
+    .ep-list { display:flex; flex-direction:column; gap:6px; }
+    .ep-row {
+      display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:11px;
+      background:var(--surface); border:1px solid var(--border); cursor:pointer; transition:background .15s;
+    }
+    .ep-row:hover { background:var(--surface-2); }
+    .ep-row.seen { border-color: rgba(63,174,107,.5); }
+    .ep-row input { width:20px; height:20px; accent-color: var(--accent); cursor:pointer; flex-shrink:0; }
+    .ep-num { font-weight:700; color:var(--muted); min-width:34px; font-size:13px; }
+    .ep-info { flex:1; min-width:0; }
+    .ep-name { font-size:14px; font-weight:600; display:block; }
+    .ep-row.seen .ep-name { color:var(--muted); text-decoration:line-through; }
+    .ep-date { font-size:12px; color:var(--muted); }
+    .ep-loading { color:var(--muted); padding:16px 0; text-align:center; }
+
+    /* ===== API key screen ===== */
+    .setup {
+      max-width: 620px; margin: 8vh auto 0;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 34px; box-shadow: var(--shadow); text-align: center;
+    }
+    .setup .mark { width: 60px; height: 60px; border-radius: 16px; margin: 0 auto 16px; background: linear-gradient(135deg,var(--accent),var(--accent-2)); display:grid; place-items:center; font-size:30px; }
+    .setup h1 { margin: 0 0 8px; font-size: 26px; }
+    .setup p { color: var(--muted); margin: 8px 0; }
+    .setup ol { text-align: start; color: var(--muted); font-size: 14px; margin: 16px 0; padding-inline-start: 22px; line-height: 1.9; }
+    .setup .key-input { display: flex; gap: 10px; margin-top: 18px; }
+    .setup input { flex: 1; background: var(--bg-2); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 13px; font-size: 14px; outline: none; }
+    .setup input:focus { border-color: var(--accent); }
+    .setup .err { color: var(--like); font-size: 13px; min-height: 18px; margin-top: 10px; }
+    .or-divider { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; margin:22px 0 16px; }
+    .or-divider span { flex:1; height:1px; background:var(--border); }
+    .src-label { font-size:12px; font-weight:700; color:var(--muted); background:var(--surface); border:1px solid var(--border); padding:5px 10px; border-radius:20px; }
+    .profiles-grid { display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin:24px 0 6px; }
+    .profile-tile { position:relative; width:112px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:10px; padding:12px 8px; border-radius:14px; transition:background .15s; }
+    .profile-tile:hover { background:var(--surface-2); }
+    .avatar { width:78px; height:78px; border-radius:18px; display:grid; place-items:center; font-size:34px; font-weight:800; color:#fff; box-shadow:var(--shadow); }
+    .avatar.add { background:var(--surface-2); border:2px dashed var(--border); color:var(--muted); box-shadow:none; }
+    .profile-tile .pname { font-size:14px; font-weight:600; max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pdel { position:absolute; top:4px; inset-inline-end:4px; width:24px; height:24px; border-radius:50%; background:rgba(0,0,0,.6); color:#fff; font-size:11px; opacity:0; transition:opacity .15s; }
+    .profile-tile:hover .pdel { opacity:1; }
+    .mini-avatar { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:6px; font-size:12px; font-weight:800; color:#fff; }
+    #userBtn { gap:8px; }
+    .load-more-wrap { display:flex; justify-content:center; margin:28px 0 8px; }
+    .load-more-wrap .btn { padding:12px 28px; font-size:15px; }
+    .yt-btn { text-decoration:none; }
+
+    .toast {
+      position: fixed; bottom: 24px; inset-inline-start: 50%; transform: translateX(50%);
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 12px 20px; border-radius: 12px; box-shadow: var(--shadow); z-index: 200;
+      opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; font-size: 14px;
+    }
+    .toast.show { opacity: 1; transform: translateX(50%) translateY(-6px); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .filters { grid-template-columns: 1fr 1fr; }
+      .filters .search-field { grid-column: 1 / -1; }
+      .modal-head { flex-direction: column; align-items: center; text-align: center; }
+      .modal-body { margin-top: -50px; padding: 0 16px 24px; }
+      .logo small { display: none; }
+    }
+    @media (max-width: 480px) {
+      .filters { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====== API KEY SETUP SCREEN ====== -->
+  <div id="setupScreen">
+    <div class="setup">
+      <div class="mark">🎬</div>
+      <h1>מוצא הסדרות</h1>
+      <p>כדי להתחיל, צריך מפתח API חינמי מ-TMDB. זה לוקח דקה ומאפשר לגשת למאגר סדרות ענק, טריילרים והמלצות.</p>
+      <ol>
+        <li>היכנסו ל-<a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">themoviedb.org</a> וצרו חשבון (חינם).</li>
+        <li>גשו להגדרות → <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">API</a> ובקשו מפתח (Developer).</li>
+        <li>העתיקו את ה-<b>API Key (v3 auth)</b> והדביקו אותו כאן למטה.</li>
+      </ol>
+      <div class="key-input">
+        <input id="apiKeyInput" type="text" placeholder="הדביקו כאן את מפתח ה-API..." autocomplete="off" spellcheck="false" />
+        <button class="btn primary" id="saveKeyBtn">התחברות</button>
+      </div>
+      <div class="err" id="setupErr"></div>
+      <p style="font-size:12px; margin-top:14px;">המפתח נשמר רק במחשב שלך (localStorage) ולא נשלח לאף מקום מלבד TMDB.</p>
+
+      <div class="or-divider"><span></span>או<span></span></div>
+      <button class="btn" id="useTvmazeBtn" style="width:100%; justify-content:center;">המשך בלי הרשמה — מקור TVMaze (בלי מפתח)</button>
+      <p style="font-size:12px; margin-top:10px;">TVMaze עובד מיד וכולל חיפוש, תקצירים, עונות ופרקים והמלצות לפי ז'אנר. אין בו טריילרים מובנים.</p>
+    </div>
+  </div>
+
+  <!-- ====== PROFILE / LOGIN SCREEN ====== -->
+  <div id="profileScreen" class="hidden">
+    <div class="setup profiles">
+      <div class="mark">🎬</div>
+      <h1>מי צופה?</h1>
+      <p>בחרו פרופיל קיים או צרו חדש. ההעדפות (אהבתי, פרקים שנצפו) נשמרות לכל פרופיל בנפרד.</p>
+      <div class="profiles-grid" id="profilesGrid"></div>
+      <div id="createUserBox" class="hidden">
+        <div class="key-input">
+          <input id="newUserName" type="text" placeholder="שם הפרופיל..." maxlength="20" autocomplete="off" />
+          <button class="btn primary" id="createUserBtn">צור פרופיל</button>
+        </div>
+        <div class="err" id="profileErr"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== APP ====== -->
+  <div id="app" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div class="logo">
+          <span class="mark">🎬</span>
+          <span>מוצא הסדרות<small>מצא, גלה, והמלץ סדרות</small></span>
+        </div>
+        <div class="header-actions">
+          <div class="tabs">
+            <button class="tab active" data-tab="discover" id="tabDiscover">גילוי</button>
+            <button class="tab" data-tab="foryou" id="tabForYou">מומלץ עבורך</button>
+            <button class="tab" data-tab="favorites" id="tabFavorites">אהבתי <span class="count" id="favCount"></span></button>
+          </div>
+          <button class="btn primary hidden" id="installBtn" title="התקנה למסך הבית">⬇️ התקן</button>
+          <button class="btn" id="userBtn" title="החלפת פרופיל"></button>
+          <span class="src-label" id="srcLabel" title="מקור הנתונים"></span>
+          <button class="btn ghost" id="changeKeyBtn" title="הגדרות / החלפת מקור">⚙️</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ===== DISCOVER VIEW ===== -->
+      <section id="discoverView">
+        <div class="filters">
+          <div class="field search-field">
+            <label for="searchInput">חיפוש חופשי</label>
+            <span class="ico">🔍</span>
+            <input id="searchInput" type="text" placeholder="שם הסדרה..." autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="genreSelect">ז'אנר</label>
+            <select id="genreSelect"><option value="">כל הז'אנרים</option></select>
+          </div>
+          <div class="field">
+            <label for="yearSelect">שנה</label>
+            <select id="yearSelect"><option value="">כל השנים</option></select>
+          </div>
+          <div class="field">
+            <label for="sortSelect">מיון</label>
+            <select id="sortSelect">
+              <option value="popularity.desc">הכי פופולריות</option>
+              <option value="vote_average.desc">הכי מדורגות</option>
+              <option value="first_air_date.desc">הכי חדשות</option>
+              <option value="first_air_date.asc">הכי ישנות</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ratingSelect">דירוג מינ'</label>
+            <select id="ratingSelect">
+              <option value="0">הכל</option>
+              <option value="6">6+</option>
+              <option value="7">7+</option>
+              <option value="8">8+</option>
+              <option value="9">9+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="btn" id="resetBtn">איפוס</button>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h2 id="resultsTitle">סדרות פופולריות</h2>
+          <span class="sub" id="resultsSub"></span>
+          <span class="line"></span>
+        </div>
+        <div id="resultsGrid" class="grid"></div>
+        <div id="resultsState"></div>
+        <div id="loadMoreWrap" class="load-more-wrap hidden">
+          <button class="btn" id="loadMoreBtn">טען עוד תוצאות</button>
+        </div>
+      </section>
+
+      <!-- ===== FOR YOU VIEW ===== -->
+      <section id="forYouView" class="hidden">
+        <div class="section-title">
+          <h2>מומלץ עבורך</h2>
+          <span class="sub">על סמך הסדרות שאהבת</span>
+          <button class="btn" id="refreshForYouBtn" title="רענון המלצות">🔄 רענן</button>
+          <span class="line"></span>
+        </div>
+        <div id="forYouGrid" class="grid"></div>
+        <div id="forYouState"></div>
+      </section>
+
+      <!-- ===== FAVORITES VIEW ===== -->
+      <section id="favoritesView" class="hidden">
+        <div class="section-title">
+          <h2>הסדרות שאהבתי</h2>
+          <span class="sub">רשימת הצפייה שלך</span>
+          <span class="line"></span>
+        </div>
+        <div id="favoritesGrid" class="grid"></div>
+        <div id="favoritesState"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ====== DETAILS MODAL ====== -->
+  <div class="overlay" id="overlay">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // ============ Config & State ============
+    const API_BASE = "https://api.themoviedb.org/3";
+    const TVMAZE_BASE = "https://api.tvmaze.com";
+    // Builds an image URL. TMDB gives relative paths; TVMaze gives full URLs (passed through).
+    const IMG = (path, size) => {
+      if (!path) return null;
+      if (/^https?:\/\//.test(path)) return path;
+      return `https://image.tmdb.org/t/p/${size}${path}`;
+    };
+    const LANG = "he-IL";
+    const LS_KEY = "sf_api_key";
+    const LS_FAV = "sf_favorites";
+    const LS_WATCHED = "sf_watched";
+    const LS_PROVIDER = "sf_provider";
+    const LS_USERS = "sf_users";
+    const LS_CUR_USER = "sf_current_user";
+    const AVATAR_COLORS = ["#5b8cff","#7b5bff","#ff5b7f","#ffa24d","#3fae6b","#e05bff","#00b8c4","#f0c419"];
+
+    let apiKey = localStorage.getItem(LS_KEY) || "";
+    let provider = localStorage.getItem(LS_PROVIDER) || (apiKey ? "tmdb" : "");
+    let users = loadUsers();
+    let currentUserId = "";
+    let genreMap = {};       // id -> name
+    let favorites = [];
+    let watched = {};        // { [showId]: { "season-episode": true } }
+    let currentTab = "discover";
+    let searchDebounce = null;
+
+    // ============ DOM ============
+    const $ = (id) => document.getElementById(id);
+    const setupScreen = $("setupScreen");
+    const profileScreen = $("profileScreen");
+    const app = $("app");
+
+    // ============ Users / profiles ============
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(LS_USERS)) || []; }
+      catch { return []; }
+    }
+    function saveUsers() { localStorage.setItem(LS_USERS, JSON.stringify(users)); }
+    const favKey = () => LS_FAV + "_" + currentUserId;
+    const watchedKey = () => LS_WATCHED + "_" + currentUserId;
+
+    // ============ Favorites storage (per user) ============
+    function loadFavorites() {
+      try { return JSON.parse(localStorage.getItem(favKey())) || []; }
+      catch { return []; }
+    }
+    function saveFavorites() {
+      localStorage.setItem(favKey(), JSON.stringify(favorites));
+      updateFavCount();
+    }
+    function isFav(id) { return favorites.some(f => f.id === id); }
+    function showGenreNames(show) {
+      if (show._genreNames) return show._genreNames;
+      if (show.genres && show.genres.length && typeof show.genres[0] === "object") return show.genres.map(g => g.name);
+      if (show.genre_ids) return show.genre_ids.map(id => genreMap[id]).filter(Boolean);
+      return [];
+    }
+    function toggleFav(show) {
+      if (isFav(show.id)) {
+        favorites = favorites.filter(f => f.id !== show.id);
+        toast("הוסר מ\u2018אהבתי\u2019");
+      } else {
+        favorites.push({
+          id: show.id, name: show.name || show.original_name,
+          poster_path: show.poster_path, vote_average: show.vote_average,
+          first_air_date: show.first_air_date,
+          genres: showGenreNames(show),
+          provider: provider
+        });
+        toast("נוסף ל\u2018אהבתי\u2019 \u2764\ufe0f");
+      }
+      saveFavorites();
+    }
+    function updateFavCount() {
+      $("favCount").textContent = favorites.length ? `(${favorites.length})` : "";
+    }
+
+    // ============ Watched episodes storage (per user) ============
+    function loadWatched() {
+      try { return JSON.parse(localStorage.getItem(watchedKey())) || {}; }
+      catch { return {}; }
+    }
+    function saveWatched() {
+      localStorage.setItem(watchedKey(), JSON.stringify(watched));
+    }
+    const epKey = (s, e) => `${s}-${e}`;
+    function isWatched(showId, s, e) {
+      return !!(watched[showId] && watched[showId][epKey(s, e)]);
+    }
+    function setWatched(showId, s, e, val) {
+      if (!watched[showId]) watched[showId] = {};
+      if (val) watched[showId][epKey(s, e)] = true;
+      else delete watched[showId][epKey(s, e)];
+      if (watched[showId] && !Object.keys(watched[showId]).length) delete watched[showId];
+      saveWatched();
+    }
+    function watchedCountForShow(showId) {
+      return watched[showId] ? Object.keys(watched[showId]).length : 0;
+    }
+    function watchedCountForSeason(showId, s) {
+      if (!watched[showId]) return 0;
+      const prefix = s + "-";
+      return Object.keys(watched[showId]).filter(k => k.startsWith(prefix)).length;
+    }
+
+    // ============ API layer ============
+    async function tmdb(path, params = {}) {
+      const url = new URL(API_BASE + path);
+      url.searchParams.set("api_key", apiKey);
+      url.searchParams.set("language", LANG);
+      for (const [k, v] of Object.entries(params)) {
+        if (v !== "" && v != null) url.searchParams.set(k, v);
+      }
+      const res = await fetch(url);
+      if (!res.ok) {
+        const err = new Error("TMDB request failed: " + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    async function tvmazeFetch(path) {
+      const res = await fetch(TVMAZE_BASE + path);
+      if (!res.ok) {
+        const err = new Error("TVMaze request failed: " + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    function stripHtml(s) { return s ? String(s).replace(/<[^>]*>/g, "").trim() : ""; }
+    const TVMAZE_GENRES = ["Drama","Comedy","Action","Crime","Science-Fiction","Thriller","Romance","Adventure","Fantasy","Horror","Mystery","Family","Anime","Espionage","Music","Medical","War","History","Legal","Supernatural","Sports"];
+
+    function tvmazeCard(s) {
+      return {
+        id: s.id,
+        name: s.name,
+        poster_path: s.image ? (s.image.medium || s.image.original) : null,
+        vote_average: (s.rating && s.rating.average) || 0,
+        first_air_date: s.premiered || "",
+        overview: stripHtml(s.summary),
+        network: (s.network && s.network.name) || (s.webChannel && s.webChannel.name) || "",
+        _genreNames: s.genres || [],
+        weight: s.weight || 0
+      };
+    }
+
+    // caches
+    const tvmazeEpisodesCache = {};   // showId -> episodes[]
+
+    // Growing pool of TVMaze shows (as normalized cards). TVMaze has no discover/
+    // filter endpoint, so we pull the base (popular) pages plus a random spread of
+    // pages across the whole catalog to give genre/year filters something to match.
+    let tvSource = [];                // array of cards
+    const tvSourceIds = new Set();    // dedupe shows
+    const tvFetchedPages = new Set(); // dedupe pages
+    let tvMaxPage = null;
+
+    function tvResetPool() {
+      tvSource = []; tvSourceIds.clear(); tvFetchedPages.clear(); tvMaxPage = null;
+    }
+    async function tvFetchPage(p) {
+      if (tvFetchedPages.has(p)) return;
+      tvFetchedPages.add(p);
+      const d = await tvmazeFetch("/shows?page=" + p).catch(() => null);
+      if (d && d.length) for (const s of d) {
+        if (!tvSourceIds.has(s.id)) { tvSourceIds.add(s.id); tvSource.push(tvmazeCard(s)); }
+      }
+    }
+    async function tvEnsureBase() {
+      if (!tvFetchedPages.has(0)) await Promise.all([tvFetchPage(0), tvFetchPage(1), tvFetchPage(2)]);
+    }
+    async function tvDetectMaxPage() {
+      if (tvMaxPage != null) return tvMaxPage;
+      let lo = 0, hi = 1;
+      while (hi <= 1024) {
+        const d = await tvmazeFetch("/shows?page=" + hi).catch(() => null);
+        if (!d || !d.length) break;
+        lo = hi; hi *= 2;
+      }
+      while (lo + 1 < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const d = await tvmazeFetch("/shows?page=" + mid).catch(() => null);
+        if (d && d.length) lo = mid; else hi = mid;
+      }
+      tvMaxPage = lo;
+      return lo;
+    }
+    async function tvGrowRandom(n) {
+      const max = await tvDetectMaxPage();
+      let added = 0, tries = 0;
+      while (added < n && tvFetchedPages.size < max + 1 && tries < n * 6) {
+        tries++;
+        const p = Math.floor(Math.random() * (max + 1));
+        if (tvFetchedPages.has(p)) continue;
+        await tvFetchPage(p); added++;
+      }
+    }
+    function tvFilter(list, { genre, year, minRating }) {
+      let r = list;
+      if (genre) r = r.filter(s => s._genreNames.includes(genre));
+      if (year) r = r.filter(s => (s.first_air_date || "").slice(0, 4) === String(year));
+      if (minRating) r = r.filter(s => (s.vote_average || 0) >= +minRating);
+      return r;
+    }
+    function tvSort(list, sort) {
+      const sorters = {
+        "popularity.desc": (a, b) => b.weight - a.weight,
+        "vote_average.desc": (a, b) => b.vote_average - a.vote_average,
+        "first_air_date.desc": (a, b) => (b.first_air_date || "").localeCompare(a.first_air_date || ""),
+        "first_air_date.asc": (a, b) => (a.first_air_date || "").localeCompare(b.first_air_date || "")
+      };
+      return list.slice().sort(sorters[sort] || sorters["popularity.desc"]);
+    }
+
+    // ============ Providers ============
+    const providers = {
+      tmdb: {
+        needsKey: true,
+        async genres() {
+          const data = await tmdb("/genre/tv/list");
+          return (data.genres || []).map(g => ({ id: g.id, name: g.name }));
+        },
+        async discover({ query, genre, year, sort, minRating, limit }) {
+          limit = limit || 24;
+          const results = [];
+          const seen = new Set();
+          let page = 1, totalPages = 1;
+          while (results.length < limit && page <= totalPages && page <= 25) {
+            let data;
+            if (query) {
+              data = await tmdb("/search/tv", { query, page });
+            } else {
+              data = await tmdb("/discover/tv", {
+                sort_by: sort, page,
+                "vote_count.gte": sort === "vote_average.desc" ? 200 : 50,
+                with_genres: genre,
+                first_air_date_year: year,
+                "vote_average.gte": minRating || undefined
+              });
+            }
+            totalPages = data.total_pages || 1;
+            let batch = (data.results || []).filter(s => s.poster_path || s.overview);
+            if (query && minRating) batch = batch.filter(s => (s.vote_average || 0) >= +minRating);
+            for (const s of batch) { if (!seen.has(s.id)) { seen.add(s.id); results.push(s); } }
+            page++;
+          }
+          return { results: results.slice(0, limit), hasMore: results.length > limit || page <= totalPages };
+        },
+        async details(id) {
+          const show = await tmdb(`/tv/${id}`, { append_to_response: "videos,credits,recommendations,watch/providers" });
+          const trailer = pickTrailer(show.videos);
+          const wp = (show["watch/providers"] && show["watch/providers"].results) || {};
+          const region = wp.IL || wp.US || null;
+          const flat = region ? (region.flatrate || region.free || region.ads || []) : [];
+          show._trailerKey = trailer ? trailer.key : null;
+          show._cast = ((show.credits && show.credits.cast) || []).slice(0, 12)
+            .map(c => ({ name: c.name, character: c.character, profileUrl: IMG(c.profile_path, "w185") }));
+          show._providers = flat.map(p => ({ name: p.provider_name, logoUrl: IMG(p.logo_path, "w92") }));
+          show._recs = ((show.recommendations && show.recommendations.results) || [])
+            .filter(r => r.poster_path).slice(0, 12)
+            .map(r => ({ id: r.id, name: r.name, poster_path: r.poster_path, vote_average: r.vote_average, first_air_date: r.first_air_date }));
+          show._seasons = (show.seasons || []).filter(s => s.episode_count > 0)
+            .map(s => ({ season_number: s.season_number, episode_count: s.episode_count, name: s.name }));
+          show._network = (show.networks && show.networks[0] && show.networks[0].name)
+            || (show.created_by && show.created_by.length ? show.created_by.map(c => c.name).join(", ") : "");
+          return show;
+        },
+        async episodes(show, seasonNumber) {
+          const data = await tmdb(`/tv/${show.id}/season/${seasonNumber}`);
+          return (data.episodes || []).map(e => ({ episode_number: e.episode_number, name: e.name, air_date: e.air_date }));
+        },
+        async forYou(favs) {
+          const favIds = new Set(favs.map(f => f.id));
+          const scores = {};
+          const seeds = favs.slice(-10);
+          const batches = await Promise.all(
+            seeds.map(f => tmdb(`/tv/${f.id}/recommendations`, { page: 1 }).catch(() => ({ results: [] })))
+          );
+          for (const batch of batches) {
+            for (const rec of (batch.results || [])) {
+              if (favIds.has(rec.id) || !rec.poster_path) continue;
+              if (!scores[rec.id]) scores[rec.id] = { show: rec, score: 0 };
+              scores[rec.id].score += 1 + (rec.vote_average || 0) / 20;
+            }
+          }
+          // small random jitter so each refresh surfaces a slightly different mix
+          return Object.values(scores)
+            .map(x => ({ show: x.show, score: x.score + Math.random() * 1.2 }))
+            .sort((a, b) => b.score - a.score).map(x => x.show).slice(0, 24);
+        }
+      },
+
+      tvmaze: {
+        needsKey: false,
+        async genres() { return TVMAZE_GENRES.map(g => ({ id: g, name: g })); },
+        _searchQ: null,
+        _searchCache: [],
+        async discover({ query, genre, year, sort, minRating, limit }) {
+          limit = limit || 24;
+          const flt = { genre, year, minRating };
+          if (query) {
+            if (this._searchQ !== query) {
+              const res = await tvmazeFetch("/search/shows?q=" + encodeURIComponent(query));
+              this._searchCache = res.map(r => tvmazeCard(r.show));
+              this._searchQ = query;
+            }
+            const list = tvSort(tvFilter(this._searchCache, flt), sort);
+            return { results: list.slice(0, limit), hasMore: list.length > limit };
+          }
+          // No text query: filter the growing catalog pool, fetching more pages
+          // (base popular pages + a random spread) until we have enough matches.
+          await tvEnsureBase();
+          const max = await tvDetectMaxPage();
+          let filtered = tvSort(tvFilter(tvSource, flt), sort);
+          let guard = 0;
+          while (filtered.length < limit && tvFetchedPages.size < max + 1 && guard < 40) {
+            await tvGrowRandom(4);
+            guard++;
+            filtered = tvSort(tvFilter(tvSource, flt), sort);
+          }
+          const hasMore = filtered.length > limit || tvFetchedPages.size < max + 1;
+          return { results: filtered.slice(0, limit), hasMore };
+        },
+        async details(id) {
+          const s = await tvmazeFetch(`/shows/${id}?embed[]=cast&embed[]=episodes`);
+          const episodes = (s._embedded && s._embedded.episodes) || [];
+          tvmazeEpisodesCache[id] = episodes;
+          const epBySeason = {};
+          episodes.forEach(ep => { if (ep.number != null) (epBySeason[ep.season] = epBySeason[ep.season] || []).push(ep); });
+          const _seasons = Object.keys(epBySeason).map(Number).sort((a, b) => a - b)
+            .map(n => ({ season_number: n, episode_count: epBySeason[n].length, name: "עונה " + n }));
+          const cast = ((s._embedded && s._embedded.cast) || []).slice(0, 12).map(c => ({
+            name: c.person && c.person.name,
+            character: c.character && c.character.name,
+            profileUrl: c.person && c.person.image ? (c.person.image.medium || c.person.image.original) : null
+          }));
+          const net = s.network || s.webChannel;
+          // similar shows by shared genres from the pooled catalog
+          let recs = [];
+          try {
+            await tvEnsureBase();
+            recs = tvSource
+              .filter(p => p.id !== s.id && p.poster_path && p._genreNames.some(g => (s.genres || []).includes(g)))
+              .sort((a, b) => b.weight - a.weight).slice(0, 12);
+          } catch { /* non-fatal */ }
+          return {
+            id: s.id, name: s.name,
+            poster_path: s.image ? (s.image.original || s.image.medium) : null,
+            backdrop_path: null,
+            vote_average: (s.rating && s.rating.average) || 0,
+            vote_count: 0,
+            first_air_date: s.premiered || "",
+            number_of_seasons: _seasons.length,
+            number_of_episodes: episodes.filter(e => e.number != null).length,
+            status: s.status,
+            overview: stripHtml(s.summary),
+            genres: (s.genres || []).map(g => ({ name: g })),
+            _genreNames: s.genres || [],
+            _trailerKey: null,
+            _cast: cast,
+            _providers: net ? [{ name: net.name, logoUrl: null }] : [],
+            _network: net ? net.name : "",
+            _recs: recs,
+            _seasons
+          };
+        },
+        async episodes(show, seasonNumber) {
+          let eps = tvmazeEpisodesCache[show.id];
+          if (!eps) {
+            const s = await tvmazeFetch(`/shows/${show.id}?embed[]=episodes`);
+            eps = (s._embedded && s._embedded.episodes) || [];
+            tvmazeEpisodesCache[show.id] = eps;
+          }
+          return eps.filter(e => e.season === seasonNumber && e.number != null)
+            .map(e => ({ episode_number: e.number, name: e.name, air_date: e.airdate || "" }));
+        },
+        async forYou(favs) {
+          const favIds = new Set(favs.map(f => f.id));
+          const genreCount = {};
+          favs.forEach(f => (f.genres || []).forEach(g => genreCount[g] = (genreCount[g] || 0) + 1));
+          await tvEnsureBase();
+          await tvGrowRandom(6);
+          const pool = tvSource.filter(s => !favIds.has(s.id) && s.poster_path);
+          const scored = pool.map(s => {
+            let score = 0;
+            s._genreNames.forEach(g => { if (genreCount[g]) score += genreCount[g]; });
+            // random jitter so each refresh brings a slightly different mix
+            return { s, score: score + (s.vote_average || 0) / 10 + Math.random() * 1.5, hit: score > 0 };
+          });
+          const hits = scored.filter(x => x.hit).sort((a, b) => b.score - a.score);
+          return hits.slice(0, 24).map(x => x.s);
+        }
+      }
+    };
+
+    function api() { return providers[provider] || providers.tmdb; }
+
+    // ============ Setup / API key ============
+    async function validateKey(key) {
+      const url = `${API_BASE}/configuration?api_key=${encodeURIComponent(key)}`;
+      const res = await fetch(url);
+      return res.ok;
+    }
+
+    async function handleSaveKey() {
+      const key = $("apiKeyInput").value.trim();
+      const errEl = $("setupErr");
+      errEl.textContent = "";
+      if (!key) { errEl.textContent = "נא להזין מפתח."; return; }
+      const btn = $("saveKeyBtn");
+      btn.disabled = true; btn.textContent = "בודק...";
+      try {
+        const ok = await validateKey(key);
+        if (!ok) { errEl.textContent = "המפתח לא תקין. ודאו שהעתקתם את ה-API Key (v3 auth)."; return; }
+        apiKey = key;
+        provider = "tmdb";
+        localStorage.setItem(LS_KEY, key);
+        localStorage.setItem(LS_PROVIDER, provider);
+        await startApp();
+      } catch (e) {
+        errEl.textContent = "שגיאת רשת. בדקו את החיבור לאינטרנט ונסו שוב.";
+      } finally {
+        btn.disabled = false; btn.textContent = "התחברות";
+      }
+    }
+
+    // ============ Rendering helpers ============
+    function skeletonLoading(el, title) {
+      el.innerHTML = `<div class="state"><div class="spinner"></div><p>${title || "טוען..."}</p></div>`;
+    }
+    function showState(el, icon, title, sub) {
+      el.innerHTML = `<div class="state"><div class="big">${icon}</div><h3>${title}</h3><p>${sub || ""}</p></div>`;
+    }
+    function yearOf(show) {
+      const d = show.first_air_date || show.release_date;
+      return d ? d.slice(0, 4) : "";
+    }
+    function ratingOf(show) {
+      return show.vote_average ? show.vote_average.toFixed(1) : "–";
+    }
+
+    function cardHTML(show) {
+      const poster = IMG(show.poster_path, "w342");
+      const name = show.name || show.original_name || "ללא שם";
+      const liked = isFav(show.id);
+      return `
+        <div class="card" data-id="${show.id}">
+          <div class="poster-wrap">
+            ${poster ? `<img loading="lazy" src="${poster}" alt="${escapeAttr(name)}" />`
+                     : `<div class="noimg">אין תמונה</div>`}
+            <div class="rating-badge">★ ${ratingOf(show)}</div>
+            <button class="like-btn ${liked ? "active" : ""}" data-like="${show.id}" title="אהבתי">${liked ? "❤" : "🤍"}</button>
+          </div>
+          <div class="card-body">
+            <p class="card-title" title="${escapeAttr(name)}">${escapeHtml(name)}</p>
+            <p class="card-meta">${[yearOf(show), show.network].filter(Boolean).join(" · ") || "—"}</p>
+          </div>
+        </div>`;
+    }
+
+    function renderGrid(el, shows) {
+      el.innerHTML = shows.map(cardHTML).join("");
+    }
+
+    function escapeHtml(s) { return String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+    function escapeAttr(s) { return String(s).replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+    // Attach click handlers to a grid (event delegation)
+    function wireGrid(el, showsById) {
+      el.onclick = (e) => {
+        const likeBtn = e.target.closest("[data-like]");
+        if (likeBtn) {
+          e.stopPropagation();
+          const id = +likeBtn.getAttribute("data-like");
+          const show = showsById[id];
+          if (show) {
+            toggleFav(show);
+            // refresh like buttons in this grid
+            likeBtn.classList.toggle("active");
+            likeBtn.textContent = isFav(id) ? "❤" : "🤍";
+            if (currentTab === "favorites") renderFavorites();
+          }
+          return;
+        }
+        const card = e.target.closest(".card");
+        if (card) openDetails(+card.getAttribute("data-id"));
+      };
+    }
+
+    function indexById(shows) {
+      const m = {};
+      shows.forEach(s => m[s.id] = s);
+      return m;
+    }
+
+    // ============ Discover / Search ============
+    const DISCOVER_PAGE = 24;
+    let discoverLimit = DISCOVER_PAGE;
+    let discoverLoading = false;
+
+    async function runDiscover(reset = true) {
+      const grid = $("resultsGrid");
+      const stateEl = $("resultsState");
+      const moreWrap = $("loadMoreWrap");
+      const moreBtn = $("loadMoreBtn");
+      const q = $("searchInput").value.trim();
+      const genre = $("genreSelect").value;
+      const year = $("yearSelect").value;
+      const sort = $("sortSelect").value;
+      const minRating = $("ratingSelect").value;
+
+      if (reset) {
+        discoverLimit = DISCOVER_PAGE;
+        grid.innerHTML = "";
+        skeletonLoading(stateEl, "טוען סדרות...");
+        moreWrap.classList.add("hidden");
+      }
+      discoverLoading = true;
+      moreBtn.disabled = true;
+      moreBtn.textContent = "טוען...";
+
+      try {
+        const { results, hasMore } = await api().discover({ query: q, genre, year, sort, minRating, limit: discoverLimit });
+        const titleTxt = q ? `תוצאות עבור "${q}"`
+                       : (genre ? (genreMap[genre] || "סדרות") : "סדרות פופולריות");
+
+        stateEl.innerHTML = "";
+        $("resultsTitle").textContent = titleTxt;
+        $("resultsSub").textContent = results.length ? `${results.length} תוצאות` : "";
+
+        if (!results.length) {
+          grid.innerHTML = "";
+          showState(stateEl, "🔍", "לא נמצאו סדרות", "נסו לשנות את מונחי החיפוש או הסינון.");
+          moreWrap.classList.add("hidden");
+          return;
+        }
+        renderGrid(grid, results);
+        wireGrid(grid, indexById(results));
+        moreWrap.classList.toggle("hidden", !hasMore);
+      } catch (e) {
+        handleApiError(e, stateEl);
+      } finally {
+        discoverLoading = false;
+        moreBtn.disabled = false;
+        moreBtn.textContent = "טען עוד תוצאות";
+      }
+    }
+
+    function loadMoreDiscover() {
+      if (discoverLoading) return;
+      discoverLimit += DISCOVER_PAGE;
+      runDiscover(false);
+    }
+
+    // ============ For You (recommendations) ============
+    async function runForYou() {
+      const grid = $("forYouGrid");
+      const stateEl = $("forYouState");
+      grid.innerHTML = "";
+
+      if (!favorites.length) {
+        showState(stateEl, "✨", "עדיין אין המלצות", "סמנו כמה סדרות שאהבתם (בלחיצה על הלב), ונרכיב לכם רשימה מותאמת אישית.");
+        return;
+      }
+
+      skeletonLoading(stateEl, "בונה המלצות בשבילך...");
+      try {
+        const ranked = await api().forYou(favorites);
+
+        stateEl.innerHTML = "";
+        if (!ranked.length) {
+          showState(stateEl, "🤔", "לא הצלחנו למצוא המלצות", "נסו לסמן עוד סדרות שאהבתם כדי לשפר את ההתאמה.");
+          return;
+        }
+        renderGrid(grid, ranked);
+        wireGrid(grid, indexById(ranked));
+      } catch (e) {
+        handleApiError(e, stateEl);
+      }
+    }
+
+    // ============ Favorites view ============
+    function renderFavorites() {
+      const grid = $("favoritesGrid");
+      const stateEl = $("favoritesState");
+      if (!favorites.length) {
+        grid.innerHTML = "";
+        showState(stateEl, "🤍", "הרשימה ריקה", "לחצו על הלב בכל סדרה כדי להוסיף אותה לכאן.");
+        return;
+      }
+      stateEl.innerHTML = "";
+      renderGrid(grid, favorites);
+      wireGrid(grid, indexById(favorites));
+    }
+
+    // ============ Details modal ============
+    async function openDetails(id) {
+      const overlay = $("overlay");
+      const content = $("modalContent");
+      overlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+      content.innerHTML = `<div class="state" style="padding:120px 0"><div class="spinner"></div><p>טוען פרטים...</p></div>`;
+
+      try {
+        const show = await api().details(id);
+        content.innerHTML = detailsHTML(show);
+        wireDetails(show);
+      } catch (e) {
+        content.innerHTML = `<div class="state" style="padding:90px 20px"><div class="big">⚠️</div><h3>לא הצלחנו לטעון את הפרטים</h3><p>נסו שוב מאוחר יותר.</p></div>`;
+      }
+    }
+
+    function pickTrailer(videos) {
+      const list = (videos && videos.results) || [];
+      const yt = list.filter(v => v.site === "YouTube");
+      return yt.find(v => v.type === "Trailer" && v.official)
+          || yt.find(v => v.type === "Trailer")
+          || yt.find(v => v.type === "Teaser")
+          || yt[0] || null;
+    }
+
+    function detailsHTML(show) {
+      const backdrop = IMG(show.backdrop_path, "w1280");
+      const poster = IMG(show.poster_path, "w342");
+      const name = show.name || show.original_name;
+      const trailerKey = show._trailerKey;
+      const genres = (show.genres || []).map(g => `<span class="chip">${escapeHtml(g.name)}</span>`).join("");
+      const cast = show._cast || [];
+      const recs = show._recs || [];
+      const liked = isFav(show.id);
+      const seasons = (show._seasons || []).filter(s => s.episode_count > 0);
+      const totalEps = show.number_of_episodes || seasons.reduce((a, s) => a + (s.episode_count || 0), 0);
+      const seenTotal = watchedCountForShow(show.id);
+      const pct = totalEps ? Math.round((seenTotal / totalEps) * 100) : 0;
+      const provs = show._providers || [];
+
+      const castHTML = cast.map(c => `
+        <div class="cast">
+          ${c.profileUrl ? `<img src="${c.profileUrl}" alt="${escapeAttr(c.name)}"/>`
+                           : `<div class="noimg-c">👤</div>`}
+          <div class="n">${escapeHtml(c.name || "")}</div>
+          <div class="c">${escapeHtml(c.character || "")}</div>
+        </div>`).join("");
+
+      return `
+        ${backdrop ? `<div class="modal-hero"><img class="backdrop" src="${backdrop}" alt=""/></div>`
+                   : `<div class="modal-hero"><div class="backdrop-fallback"></div></div>`}
+        <div class="modal-body">
+          <div class="modal-head">
+            ${poster ? `<img class="modal-poster" src="${poster}" alt="${escapeAttr(name)}"/>` : ""}
+            <div class="modal-title-block">
+              <h2>${escapeHtml(name)}</h2>
+              <div class="facts">
+                <span class="fact"><b>★ ${ratingOf(show)}</b>${show.vote_count ? ` <span>(${show.vote_count} הצבעות)</span>` : ""}</span>
+                ${yearOf(show) ? `<span class="fact"><span>שנה:</span> <b>${yearOf(show)}</b></span>` : ""}
+                ${show.number_of_seasons ? `<span class="fact"><span>עונות:</span> <b>${show.number_of_seasons}</b></span>` : ""}
+                ${show.number_of_episodes ? `<span class="fact"><span>פרקים:</span> <b>${show.number_of_episodes}</b></span>` : ""}
+                ${show.status ? `<span class="fact"><span>סטטוס:</span> <b>${translateStatus(show.status)}</b></span>` : ""}
+                ${show._network ? `<span class="fact"><span>רשת:</span> <b>${escapeHtml(show._network)}</b></span>` : ""}
+              </div>
+              <div class="chips">${genres}</div>
+              <button class="btn ${liked ? "" : "primary"}" id="modalLike" style="margin-top:6px">
+                ${liked ? "❤ אהבתי (הסר)" : "🤍 הוסף ל\u2018אהבתי\u2019"}
+              </button>
+            </div>
+          </div>
+
+          <p class="overview">${escapeHtml(show.overview || "אין תקציר זמין בעברית עבור סדרה זו.")}</p>
+
+          <h3>טריילר</h3>
+          ${trailerKey
+            ? `<div class="trailer-wrap"><iframe src="https://www.youtube.com/embed/${trailerKey}" title="טריילר" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+            : `<a class="btn primary yt-btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(name + " trailer")}" target="_blank" rel="noopener noreferrer">▶ צפה בטריילר ביוטיוב</a>
+               <p style="color:var(--muted); margin-top:8px; font-size:13px;">${provider === "tvmaze" ? "המקור TVMaze לא כולל טריילרים מובנים, אז נפתח חיפוש טריילר ביוטיוב." : "אין טריילר מובנה זמין - נפתח חיפוש ביוטיוב."}</p>`}
+
+          ${provs.length ? `<h3>איפה לצפות</h3><div class="providers">${provs.map(p => p.logoUrl
+              ? `<img src="${p.logoUrl}" title="${escapeAttr(p.name)}" alt="${escapeAttr(p.name)}"/>`
+              : `<span class="chip">${escapeHtml(p.name)}</span>`).join("")}</div>` : ""}
+
+          ${seasons.length ? `
+          <div class="h3-row">
+            <h3>עונות ופרקים</h3>
+            <span class="watch-progress" id="watchProgress">נצפו ${seenTotal} מתוך ${totalEps} פרקים</span>
+            <div class="progress-bar"><span id="watchBar" style="width:${pct}%"></span></div>
+          </div>
+          <div class="seasons-bar" id="seasonsBar">
+            ${seasons.map(s => {
+              const seen = watchedCountForSeason(show.id, s.season_number);
+              const done = seen >= s.episode_count && s.episode_count > 0;
+              const label = s.season_number === 0 ? "מיוחדים" : `עונה ${s.season_number}`;
+              return `<button class="season-btn ${done ? "done" : ""}" data-season="${s.season_number}">
+                ${label}<small>${seen}/${s.episode_count} נצפו</small>
+              </button>`;
+            }).join("")}
+          </div>
+          <div class="episodes" id="episodesList"></div>
+          ` : ""}
+
+          ${cast.length ? `<h3>שחקנים</h3><div class="cast-row">${castHTML}</div>` : ""}
+
+          ${recs.length ? `<h3>סדרות דומות</h3><div class="mini-grid" id="recsGrid">
+            ${recs.map(r => `<div class="mini-card" data-rec="${r.id}"><img loading="lazy" src="${IMG(r.poster_path,"w185")}" alt="${escapeAttr(r.name)}"/><div class="mt">${escapeHtml(r.name)}</div></div>`).join("")}
+          </div>` : ""}
+        </div>`;
+    }
+
+    function wireDetails(show) {
+      const likeBtn = $("modalLike");
+      if (likeBtn) {
+        likeBtn.onclick = () => {
+          toggleFav(show);
+          const liked = isFav(show.id);
+          likeBtn.textContent = liked ? "❤ אהבתי (הסר)" : "🤍 הוסף ל\u2018אהבתי\u2019";
+          likeBtn.classList.toggle("primary", !liked);
+          if (currentTab === "favorites") renderFavorites();
+        };
+      }
+      const recsGrid = $("recsGrid");
+      if (recsGrid) {
+        recsGrid.onclick = (e) => {
+          const card = e.target.closest("[data-rec]");
+          if (card) openDetails(+card.getAttribute("data-rec"));
+        };
+      }
+
+      // seasons & episodes
+      const seasonsBar = $("seasonsBar");
+      if (seasonsBar) {
+        seasonsBar.onclick = (e) => {
+          const btn = e.target.closest(".season-btn");
+          if (btn) loadSeason(show, +btn.getAttribute("data-season"));
+        };
+        const firstBtn = seasonsBar.querySelector(".season-btn");
+        if (firstBtn) loadSeason(show, +firstBtn.getAttribute("data-season"));
+      }
+    }
+
+    // Cache of fetched seasons to avoid refetching: `${provider}:${showId}:${season}` -> episodes[]
+    const seasonCache = {};
+
+    async function loadSeason(show, seasonNumber) {
+      const listEl = $("episodesList");
+      if (!listEl) return;
+      // active button highlight
+      document.querySelectorAll("#seasonsBar .season-btn").forEach(b =>
+        b.classList.toggle("active", +b.getAttribute("data-season") === seasonNumber));
+
+      const cacheId = `${provider}:${show.id}:${seasonNumber}`;
+      let episodes = seasonCache[cacheId];
+      if (!episodes) {
+        listEl.innerHTML = `<div class="ep-loading"><div class="spinner"></div>טוען פרקים...</div>`;
+        try {
+          episodes = await api().episodes(show, seasonNumber);
+          seasonCache[cacheId] = episodes;
+        } catch (e) {
+          listEl.innerHTML = `<p class="ep-loading">לא הצלחנו לטעון את הפרקים של עונה זו.</p>`;
+          return;
+        }
+      }
+      renderEpisodes(show, seasonNumber, episodes);
+    }
+
+    function renderEpisodes(show, seasonNumber, episodes) {
+      const listEl = $("episodesList");
+      const seenInSeason = () => watchedCountForSeason(show.id, seasonNumber);
+      const allSeen = episodes.length && episodes.every(ep => isWatched(show.id, seasonNumber, ep.episode_number));
+
+      const rows = episodes.map(ep => {
+        const seen = isWatched(show.id, seasonNumber, ep.episode_number);
+        const date = ep.air_date ? ep.air_date.split("-").reverse().join(".") : "";
+        return `
+          <label class="ep-row ${seen ? "seen" : ""}" data-ep="${ep.episode_number}">
+            <input type="checkbox" ${seen ? "checked" : ""} />
+            <span class="ep-num">${ep.episode_number}</span>
+            <span class="ep-info">
+              <span class="ep-name">${escapeHtml(ep.name || ("פרק " + ep.episode_number))}</span>
+              ${date ? `<span class="ep-date">${date}</span>` : ""}
+            </span>
+          </label>`;
+      }).join("");
+
+      const ytSearch = (text) => `https://www.youtube.com/results?search_query=${encodeURIComponent(text)}`;
+      const seasonLabel = seasonNumber === 0 ? "המיוחדים" : ("עונה " + seasonNumber);
+      const trailerLink = seasonNumber >= 1
+        ? `<a class="btn yt-btn" href="${ytSearch(show.name + " season " + seasonNumber + " trailer")}" target="_blank" rel="noopener noreferrer">▶ טריילר ${seasonLabel}</a>`
+        : "";
+      const recapLink = seasonNumber > 1
+        ? `<a class="btn yt-btn" href="${ytSearch(show.name + " season " + (seasonNumber - 1) + " recap")}" target="_blank" rel="noopener noreferrer">⏮ סיכום עונה ${seasonNumber - 1}</a>`
+        : "";
+
+      listEl.innerHTML = `
+        <div class="season-actions">
+          <button class="btn" id="markSeasonBtn">${allSeen ? "בטל סימון עונה שלמה" : "סמן עונה שלמה כנצפתה"}</button>
+          ${trailerLink}
+          ${recapLink}
+          <span class="sp" id="seasonProgress">נצפו ${seenInSeason()} מתוך ${episodes.length}</span>
+        </div>
+        <div class="ep-list" id="epList">${rows}</div>`;
+
+      const epList = $("epList");
+      epList.onchange = (e) => {
+        const input = e.target;
+        if (input.tagName !== "INPUT") return;
+        const row = input.closest(".ep-row");
+        const epNum = +row.getAttribute("data-ep");
+        setWatched(show.id, seasonNumber, epNum, input.checked);
+        row.classList.toggle("seen", input.checked);
+        refreshProgress(show, seasonNumber, episodes);
+      };
+
+      $("markSeasonBtn").onclick = () => {
+        const markAll = !episodes.every(ep => isWatched(show.id, seasonNumber, ep.episode_number));
+        episodes.forEach(ep => setWatched(show.id, seasonNumber, ep.episode_number, markAll));
+        renderEpisodes(show, seasonNumber, episodes); // re-render rows + button label
+        refreshProgress(show, seasonNumber, episodes);
+        toast(markAll ? "העונה סומנה כנצפתה" : "הסימון בוטל");
+      };
+
+      refreshProgress(show, seasonNumber, episodes);
+    }
+
+    function refreshProgress(show, seasonNumber, episodes) {
+      const totalEps = show.number_of_episodes ||
+        (show._seasons || []).reduce((a, s) => a + (s.episode_count || 0), 0);
+      const seenTotal = watchedCountForShow(show.id);
+      const pct = totalEps ? Math.round((seenTotal / totalEps) * 100) : 0;
+
+      const wp = $("watchProgress"); if (wp) wp.textContent = `נצפו ${seenTotal} מתוך ${totalEps} פרקים`;
+      const bar = $("watchBar"); if (bar) bar.style.width = pct + "%";
+      const sp = $("seasonProgress");
+      const seenSeason = watchedCountForSeason(show.id, seasonNumber);
+      if (sp) sp.textContent = `נצפו ${seenSeason} מתוך ${episodes.length}`;
+
+      // update the season button's counter + done state
+      const btn = document.querySelector(`#seasonsBar .season-btn[data-season="${seasonNumber}"]`);
+      if (btn) {
+        const small = btn.querySelector("small");
+        if (small) small.textContent = `${seenSeason}/${episodes.length} נצפו`;
+        btn.classList.toggle("done", seenSeason >= episodes.length && episodes.length > 0);
+      }
+    }
+
+    function translateStatus(s) {
+      const map = {
+        "Returning Series": "בשידור",
+        "Running": "בשידור",
+        "Ended": "הסתיימה",
+        "Canceled": "בוטלה",
+        "In Production": "בהפקה",
+        "In Development": "בפיתוח",
+        "Planned": "מתוכננת",
+        "To Be Determined": "טרם נקבע",
+        "Pilot": "פיילוט"
+      };
+      return map[s] || s;
+    }
+
+    function closeModal() {
+      $("overlay").classList.remove("open");
+      $("modalContent").innerHTML = "";  // stops trailer playback
+      document.body.style.overflow = "";
+    }
+
+    // ============ Error handling ============
+    function handleApiError(e, stateEl) {
+      if (e.status === 401 && provider === "tmdb") {
+        showState(stateEl, "🔑", "מפתח API לא תקין", "המפתח כנראה פג או שגוי. לחצו על גלגל השיניים כדי להזין מפתח חדש.");
+      } else {
+        showState(stateEl, "⚠️", "משהו השתבש", "בדקו את החיבור לאינטרנט ונסו שוב.");
+      }
+    }
+
+    // ============ Toast ============
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    // ============ Tabs / navigation ============
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.getAttribute("data-tab") === tab));
+      $("discoverView").classList.toggle("hidden", tab !== "discover");
+      $("forYouView").classList.toggle("hidden", tab !== "foryou");
+      $("favoritesView").classList.toggle("hidden", tab !== "favorites");
+      if (tab === "foryou") runForYou();
+      if (tab === "favorites") renderFavorites();
+    }
+
+    // ============ Populate filters ============
+    async function loadGenres() {
+      const sel = $("genreSelect");
+      sel.innerHTML = '<option value="">כל הז\'אנרים</option>';
+      genreMap = {};
+      try {
+        const list = await api().genres();
+        list.forEach(g => {
+          genreMap[g.id] = g.name;
+          const opt = document.createElement("option");
+          opt.value = g.id; opt.textContent = g.name;
+          sel.appendChild(opt);
+        });
+      } catch { /* non-fatal */ }
+    }
+    function loadYears() {
+      const sel = $("yearSelect");
+      const now = new Date().getFullYear();
+      for (let y = now; y >= 1960; y--) {
+        const opt = document.createElement("option");
+        opt.value = y; opt.textContent = y;
+        sel.appendChild(opt);
+      }
+    }
+
+    // ============ Wire events ============
+    function wireEvents() {
+      $("saveKeyBtn").onclick = handleSaveKey;
+      $("apiKeyInput").addEventListener("keydown", e => { if (e.key === "Enter") handleSaveKey(); });
+
+      $("changeKeyBtn").onclick = () => {
+        $("apiKeyInput").value = apiKey;
+        app.classList.add("hidden");
+        setupScreen.classList.remove("hidden");
+      };
+
+      $("useTvmazeBtn").onclick = () => {
+        provider = "tvmaze";
+        localStorage.setItem(LS_PROVIDER, provider);
+        tvResetPool();
+        startApp();
+      };
+
+      // profiles
+      $("profilesGrid").onclick = (e) => {
+        const del = e.target.closest("[data-del]");
+        if (del) { e.stopPropagation(); deleteUser(del.getAttribute("data-del")); return; }
+        if (e.target.closest("#addProfileTile")) {
+          $("createUserBox").classList.remove("hidden");
+          $("newUserName").focus();
+          return;
+        }
+        const tile = e.target.closest(".profile-tile[data-uid]");
+        if (tile) selectUser(tile.getAttribute("data-uid"));
+      };
+      $("createUserBtn").onclick = () => createUser($("newUserName").value);
+      $("newUserName").addEventListener("keydown", e => { if (e.key === "Enter") createUser($("newUserName").value); });
+      $("userBtn").onclick = showProfiles;
+
+      $("refreshForYouBtn").onclick = () => { if (favorites.length) toast("מרענן המלצות..."); runForYou(); };
+      $("loadMoreBtn").onclick = loadMoreDiscover;
+
+      // Force external links to open in a new tab (some browsers/webviews
+      // ignore target="_blank" and reuse the current window, losing the app).
+      // Delegated so it also covers links rendered later (e.g. in the modal).
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest && e.target.closest('a[target="_blank"]');
+        if (a && a.href) {
+          e.preventDefault();
+          window.open(a.href, "_blank", "noopener,noreferrer");
+        }
+      });
+
+      document.querySelectorAll(".tab").forEach(t => {
+        t.onclick = () => switchTab(t.getAttribute("data-tab"));
+      });
+
+      // filters
+      ["genreSelect", "yearSelect", "sortSelect", "ratingSelect"].forEach(id => {
+        $(id).addEventListener("change", () => { if (!$("searchInput").value.trim()) runDiscover(); else runDiscover(); });
+      });
+      $("searchInput").addEventListener("input", () => {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(runDiscover, 400);
+      });
+      $("resetBtn").onclick = () => {
+        $("searchInput").value = "";
+        $("genreSelect").value = "";
+        $("yearSelect").value = "";
+        $("sortSelect").value = "popularity.desc";
+        $("ratingSelect").value = "0";
+        runDiscover();
+      };
+
+      // modal
+      $("modalClose").onclick = closeModal;
+      $("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closeModal(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    }
+
+    function updateSrcLabel() {
+      const el = $("srcLabel");
+      if (el) el.textContent = provider === "tvmaze" ? "TVMaze" : "TMDB";
+    }
+
+    // ============ Profiles UI ============
+    function avatarLetter(name) { return (name || "?").trim().charAt(0).toUpperCase() || "?"; }
+
+    function renderProfiles() {
+      const grid = $("profilesGrid");
+      grid.innerHTML = users.map(u => `
+        <div class="profile-tile" data-uid="${u.id}">
+          <div class="avatar" style="background:${u.color}">${escapeHtml(avatarLetter(u.name))}</div>
+          <div class="pname" title="${escapeAttr(u.name)}">${escapeHtml(u.name)}</div>
+          <button class="pdel" data-del="${u.id}" title="מחיקה">✕</button>
+        </div>`).join("") + `
+        <div class="profile-tile add" id="addProfileTile">
+          <div class="avatar add">+</div>
+          <div class="pname">פרופיל חדש</div>
+        </div>`;
+      $("createUserBox").classList.toggle("hidden", users.length !== 0);
+      $("profileErr").textContent = "";
+      $("newUserName").value = "";
+    }
+
+    function showProfiles() {
+      app.classList.add("hidden");
+      setupScreen.classList.add("hidden");
+      renderProfiles();
+      profileScreen.classList.remove("hidden");
+    }
+
+    function selectUser(id) {
+      if (!users.some(u => u.id === id)) return;
+      currentUserId = id;
+      localStorage.setItem(LS_CUR_USER, id);
+      favorites = loadFavorites();
+      watched = loadWatched();
+      updateUserBtn();
+      profileScreen.classList.add("hidden");
+      enterApp();
+    }
+
+    function createUser(name) {
+      name = (name || "").trim();
+      const errEl = $("profileErr");
+      errEl.textContent = "";
+      if (!name) { errEl.textContent = "נא להזין שם."; return; }
+      if (users.some(u => u.name.toLowerCase() === name.toLowerCase())) { errEl.textContent = "כבר קיים פרופיל בשם הזה."; return; }
+      const id = "u" + Date.now();
+      const color = AVATAR_COLORS[users.length % AVATAR_COLORS.length];
+      const firstUser = users.length === 0;
+      users.push({ id, name, color });
+      saveUsers();
+      // migrate any legacy (pre-profiles) data to the first profile created
+      if (firstUser) {
+        const oldFav = localStorage.getItem(LS_FAV);
+        const oldWatched = localStorage.getItem(LS_WATCHED);
+        if (oldFav) localStorage.setItem(LS_FAV + "_" + id, oldFav);
+        if (oldWatched) localStorage.setItem(LS_WATCHED + "_" + id, oldWatched);
+      }
+      selectUser(id);
+    }
+
+    function deleteUser(id) {
+      const u = users.find(x => x.id === id);
+      if (!u) return;
+      if (!confirm(`למחוק את הפרופיל "${u.name}" ואת כל ההעדפות שלו?`)) return;
+      users = users.filter(x => x.id !== id);
+      saveUsers();
+      localStorage.removeItem(LS_FAV + "_" + id);
+      localStorage.removeItem(LS_WATCHED + "_" + id);
+      if (currentUserId === id) { currentUserId = ""; localStorage.removeItem(LS_CUR_USER); }
+      renderProfiles();
+    }
+
+    function updateUserBtn() {
+      const u = users.find(x => x.id === currentUserId);
+      const btn = $("userBtn");
+      if (btn && u) {
+        btn.innerHTML = `<span class="mini-avatar" style="background:${u.color}">${escapeHtml(avatarLetter(u.name))}</span> ${escapeHtml(u.name)}`;
+      }
+    }
+
+    // ============ Boot ============
+    function enterApp() {
+      if (provider === "tmdb" && apiKey) {
+        startApp();
+      } else {
+        provider = "tvmaze";
+        localStorage.setItem(LS_PROVIDER, provider);
+        startApp();
+      }
+    }
+
+    async function startApp() {
+      if (provider === "tmdb") localStorage.setItem(LS_PROVIDER, "tmdb");
+      setupScreen.classList.add("hidden");
+      profileScreen.classList.add("hidden");
+      app.classList.remove("hidden");
+      updateFavCount();
+      updateSrcLabel();
+      updateUserBtn();
+      await loadGenres();
+      if ($("yearSelect").children.length <= 1) loadYears();
+      switchTab("discover");
+      runDiscover();
+    }
+
+    // ============ PWA (install + offline) ============
+    let deferredPrompt = null;
+    function initPWA() {
+      if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      }
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        $("installBtn").classList.remove("hidden");
+      });
+      $("installBtn").onclick = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        $("installBtn").classList.add("hidden");
+      };
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        $("installBtn").classList.add("hidden");
+        toast("האפליקציה הותקנה!");
+      });
+    }
+
+    function init() {
+      wireEvents();
+      initPWA();
+      showProfiles();
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
